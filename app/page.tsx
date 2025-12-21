@@ -5,9 +5,19 @@ import { useEffect, useState } from "react"
 export default function Home() {
   const [userInfo, setUserInfo] = useState<any>(null)
   const [theme, setTheme] = useState<"light" | "dark">("light")
+  const [platform, setPlatform] = useState<string>("Unknown")
+  const [version, setVersion] = useState<string>("Unknown")
+
+  // Helper function to safely get Telegram WebApp
+  const getTelegramWebApp = () => {
+    if (typeof window !== "undefined") {
+      return window.Telegram?.WebApp
+    }
+    return null
+  }
 
   useEffect(() => {
-    const tg = window.Telegram?.WebApp
+    const tg = getTelegramWebApp()
     if (tg) {
       tg.ready()
       tg.expand()
@@ -19,6 +29,10 @@ export default function Home() {
       
       // Get theme
       setTheme(tg.colorScheme || "light")
+      
+      // Get platform and version
+      setPlatform(tg.platform || "Unknown")
+      setVersion(tg.version || "Unknown")
       
       // Set up main button
       tg.MainButton.setText("Get Started")
@@ -36,7 +50,7 @@ export default function Home() {
   }, [])
 
   const handleSendData = () => {
-    const tg = window.Telegram?.WebApp
+    const tg = getTelegramWebApp()
     if (tg) {
       tg.sendData("Hello from Elvis Mini App!")
       tg.showAlert("Data sent successfully! ✅")
@@ -44,12 +58,12 @@ export default function Home() {
   }
 
   const handleShowAlert = () => {
-    const tg = window.Telegram?.WebApp
+    const tg = getTelegramWebApp()
     tg?.showAlert("This is a test alert from your mini app!")
   }
 
   const handleShowConfirm = () => {
-    const tg = window.Telegram?.WebApp
+    const tg = getTelegramWebApp()
     tg?.showConfirm("Do you want to proceed?", (confirmed) => {
       if (confirmed) {
         tg?.showAlert("You confirmed! 👍")
@@ -57,6 +71,11 @@ export default function Home() {
         tg?.showAlert("You cancelled! 👋")
       }
     })
+  }
+
+  const handleCloseApp = () => {
+    const tg = getTelegramWebApp()
+    tg?.close()
   }
 
   return (
@@ -125,7 +144,7 @@ export default function Home() {
               ❓ Show Confirm
             </button>
             <button
-              onClick={() => window.Telegram?.WebApp.close()}
+              onClick={handleCloseApp}
               className="px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-medium rounded-xl transition-colors duration-200 shadow-md hover:shadow-lg active:scale-95"
             >
               ❌ Close App
@@ -143,10 +162,10 @@ export default function Home() {
               <span className="font-medium">Theme:</span> {theme === "light" ? "☀️ Light" : "🌙 Dark"}
             </p>
             <p>
-              <span className="font-medium">Platform:</span> {window.Telegram?.WebApp?.platform || "Unknown"}
+              <span className="font-medium">Platform:</span> {platform}
             </p>
             <p>
-              <span className="font-medium">Version:</span> {window.Telegram?.WebApp?.version || "Unknown"}
+              <span className="font-medium">Version:</span> {version}
             </p>
           </div>
         </div>
