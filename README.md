@@ -20,7 +20,8 @@ lib/
   i18n.ts               English / Khmer text
   telegram-client.ts    Browser helpers: haptics, CloudStorage, confirm
   server/telegram.ts    Server only: initData validation, Bot API calls
-scripts/set-webhook.mjs Connects the bot to the deployed app (run once)
+app/api/setup/route.ts POST: connects the bot to this deployment (run once)
+scripts/set-webhook.mjs Same, from your PC using .env
 ```
 
 ## Run locally
@@ -39,11 +40,12 @@ The Vercel project `testminiapptg` is connected to this GitHub repo, so **every 
 
 1. **Add the bot token to Vercel:** Vercel → testminiapptg → Settings → Environment Variables → add `BOT_TOKEN` (Production) → then Redeploy.
    - Or from a terminal: `vercel env add BOT_TOKEN production`
-2. **Connect the bot:** create `.env` from `.env.example`, then run:
+2. **Connect the bot:** after the token is deployed, run once:
    ```bash
-   npm run set-webhook
+   curl -X POST https://testminiapptg.vercel.app/api/setup
    ```
-   This sets the webhook (`/api/bot`), the **☕ Order** menu button and the `/start` command.
+   The server uses its own BOT_TOKEN to set the webhook (`/api/bot`), the **☕ Order** menu button and `/start`.
+   (Or locally with a `.env` file: `npm run set-webhook`.)
 
 ## How security works
 
