@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F3EE" />
+  <title>Kafe Mekong</title>
+
+  <!-- Telegram Mini App SDK (must load before app.js) -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- MENU -->
+    <section class="view" id="view-menu">
+      <header class="top" id="menu-head"></header>
+      <div id="rewards"></div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="search" autocomplete="off" />
+      </label>
+      <div class="chips" id="chips"></div>
+      <h2 class="section-title" id="grid-title"></h2>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <!-- ORDERS -->
+    <section class="view" id="view-orders"></section>
+
+    <!-- PROFILE -->
+    <section class="view" id="view-profile"></section>
+
+    <!-- CART -->
+    <section class="view" id="view-cart"></section>
+
+    <!-- SUCCESS -->
+    <section class="view" id="view-success"></section>
+
+    <!-- Bottom tab bar -->
+    <nav class="tabbar" id="tabbar">
+      <button data-action="tab" data-tab="menu">
+        <svg viewBox="0 0 24 24"><path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V8Z"/><path d="M17 9h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 2.5v2M11.5 2.5v2"/></svg>
+        <span data-i18n="menu"></span>
+      </button>
+      <button data-action="tab" data-tab="orders">
+        <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
+        <span data-i18n="orders"></span>
+      </button>
+      <button data-action="tab" data-tab="profile">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <span data-i18n="profile"></span>
+      </button>
+    </nav>
+
+    <!-- Product bottom sheet -->
+    <div class="backdrop" id="backdrop" data-action="close-sheet"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+
+    <!-- Browser-only stand-in for Telegram's MainButton -->
+    <button class="fake-main" id="fake-main" type="button"></button>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
