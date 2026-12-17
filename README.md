@@ -47,6 +47,16 @@ The Vercel project `testminiapptg` is connected to this GitHub repo, so **every 
    The server uses its own BOT_TOKEN to set the webhook (`/api/bot`), the **☕ Order** menu button and `/start`.
    (Or locally with a `.env` file: `npm run set-webhook`.)
 
+## Staff group notifications
+
+Every new order is posted in a staff Telegram group with a **✅ Mark ready** button. Tapping it messages the customer "your order is ready" (in their language) and the button changes to show who marked it and when.
+
+1. Create a Telegram group for staff and add the bot to it.
+2. In the group, send `/chatid`. The bot replies with the group ID (e.g. `-1001234567890`).
+3. Add it in Vercel as `STAFF_CHAT_ID` (Production), redeploy, then run `curl -X POST https://testminiapptg.vercel.app/api/setup` once.
+
+Only taps inside that group are accepted.
+
 ## How security works
 
 - Without `BOT_TOKEN`, orders are accepted without checks (demo mode).

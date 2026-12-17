@@ -15,7 +15,7 @@ export async function POST(req: Request) {
     await tgApi(token, 'setWebhook', {
       url: appUrl + 'api/bot',
       secret_token: webhookSecret(token),
-      allowed_updates: ['message'],
+      allowed_updates: ['message', 'callback_query'],
       drop_pending_updates: true,
     });
     await tgApi(token, 'setChatMenuButton', { menu_button: { type: 'web_app', text: '☕ Order', web_app: { url: appUrl } } });

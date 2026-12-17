@@ -22,7 +22,7 @@ async function api(method, body = {}) {
   return json.result;
 }
 
-await api('setWebhook', { url: base + 'api/bot', secret_token: secret, allowed_updates: ['message'], drop_pending_updates: true });
+await api('setWebhook', { url: base + 'api/bot', secret_token: secret, allowed_updates: ['message', 'callback_query'], drop_pending_updates: true });
 await api('setChatMenuButton', { menu_button: { type: 'web_app', text: '☕ Order', web_app: { url: base } } });
 await api('setMyCommands', { commands: [{ command: 'start', description: 'Open Kafe Mekong' }] });
 
