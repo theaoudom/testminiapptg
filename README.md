@@ -1,58 +1,59 @@
-# ☕ Kafe Mekong: Telegram Mini App
+# ☕ Kafe Mekong: Telegram Mini App (Next.js + Vercel)
 
-A coffee-shop ordering Mini App: menu, product options, cart, pickup time, order ticket, order history, a stamp-card reward and English / Khmer. It is plain HTML, CSS and JS, with no build step.
+A coffee-shop ordering Mini App: menu, product options, cart, pickup time, order ticket, order history, a stamp-card reward and English / Khmer.
 
-## Files
+Live: https://testminiapptg.vercel.app
 
-| File | What it is |
-|---|---|
-| `index.html` | Page shell. Loads the Telegram SDK. |
-| `styles.css` | Design (light and dark follow the user's Telegram theme). |
-| `data.js` | **Menu: edit products, prices and categories here.** |
-| `app.js` | App logic and Telegram integration. |
-| `bot/bot.js` | Bot (Node 20+, no packages): menu button, /start, receives orders. |
+## Project structure
 
-## Telegram features used
+```
+app/
+  layout.tsx            Loads the Telegram SDK and fonts
+  page.tsx              Renders <KafeApp />
+  globals.css           Design (light/dark follows Telegram)
+  api/orders/route.ts   POST: verifies Telegram data, recomputes prices, sends the receipt via the bot
+  api/bot/route.ts      Telegram webhook: the bot answers /start 24/7, no PC needed
+components/             React UI: KafeApp (state + Telegram buttons) and one file per screen
+lib/
+  menu.ts               ← EDIT PRODUCTS AND PRICES HERE
+  cart.ts               Cart maths (shared by browser and server)
+  i18n.ts               English / Khmer text
+  telegram-client.ts    Browser helpers: haptics, CloudStorage, confirm
+  server/telegram.ts    Server only: initData validation, Bot API calls
+scripts/set-webhook.mjs Connects the bot to the deployed app (run once)
+```
 
-- `MainButton`: the big bottom button ("Add to order", "View order", "Place order")
-- `BackButton`: native back arrow in the Telegram header
-- `HapticFeedback`: vibration on taps and success
-- `themeParams` / `colorScheme`: follows dark or light mode, and colours the header to match
-- `initDataUnsafe.user`: greets the user by name and photo, and picks Khmer if their Telegram is Khmer
-- `CloudStorage`: cart, favourites, orders and stamps sync across the user's devices
-- `showConfirm`: native confirm dialogs
-- `sendData`: sends the order receipt back to the bot chat
-
-## 1. Try it in your browser
+## Run locally
 
 ```bash
-npx serve .
+npm install
+npm run dev        # http://localhost:3000
 ```
-Open the address it prints. Outside Telegram, an in-page orange button stands in for the `MainButton`.
+Outside Telegram, an in-page orange button stands in for Telegram's `MainButton`.
 
-## 2. Host it (it must be HTTPS)
+## Deploy (Vercel)
 
-Pick one:
-- **GitHub Pages:** push this folder to a repo, then Settings → Pages → Deploy from branch.
-- **Vercel:** `npx vercel` in this folder.
-- **Quick test from your PC:** `npx serve .` and in another terminal `npx cloudflared tunnel --url http://localhost:3000`. Use the `https://….trycloudflare.com` URL.
+The Vercel project `testminiapptg` is connected to this GitHub repo, so **every `git push` to `main` deploys automatically.**
 
-## 3. Create the bot
+### One-time setup
 
-1. In Telegram, open **@BotFather** → `/newbot` → copy the token.
-2. Copy `.env.example` to `.env` and fill in `BOT_TOKEN` and `WEBAPP_URL`.
-3. Run:
+1. **Add the bot token to Vercel:** Vercel → testminiapptg → Settings → Environment Variables → add `BOT_TOKEN` (Production) → then Redeploy.
+   - Or from a terminal: `vercel env add BOT_TOKEN production`
+2. **Connect the bot:** create `.env` from `.env.example`, then run:
    ```bash
-   node --env-file=.env bot/bot.js
+   npm run set-webhook
    ```
-4. Open your bot and send `/start`.
+   This sets the webhook (`/api/bot`), the **☕ Order** menu button and the `/start` command.
 
-The bot sets the **☕ Order** menu button automatically. You can also register it as a full Mini App with a direct link in BotFather → `/newapp`.
+## How security works
 
-> **"Send receipt to chat"** only works when the app is opened from the **🛒 Order** keyboard button. This is Telegram's rule for `sendData`. When the app is opened from the menu or inline button, the order is still saved in the app.
+- Without `BOT_TOKEN`, orders are accepted without checks (demo mode).
+- With `BOT_TOKEN`, the server **verifies Telegram's `initData` signature** (HMAC-SHA256). Orders only work from inside Telegram, and the server knows the real user ID.
+- Prices are **always recalculated on the server** from `lib/menu.ts`. Unknown products are dropped.
+- The webhook only accepts calls carrying a secret derived from the bot token.
 
-## Ideas for next steps
+## Next ideas
 
-- Save orders on a real backend and **validate `initData`** on the server (HMAC with your bot token). Never trust `initDataUnsafe` for payments.
-- Take payments with Telegram Payments / Stars (`openInvoice`), or a KHQR deep link.
-- Notify a staff group when a new order arrives, and add an admin page to mark orders "Ready".
+- Save orders in a database: add Neon Postgres from the Vercel Marketplace and write to it in `app/api/orders/route.ts` (see the TODO there).
+- Notify a staff group when an order arrives, and add an admin page to mark orders "Ready".
+- Payments with Telegram Stars (`openInvoice`) or KHQR.
